@@ -9,4 +9,5 @@ def main(page: ft.Page):
     page.add(build_home(page))
 
 if __name__ == "__main__":
-    ft.app(target=main, view=ft.AppView.WEB_BROWSER)
+    # Puerto fijo: la tienda siempre se abre en http://127.0.0.1:8550
+    ft.run(main, view=ft.AppView.WEB_BROWSER, assets_dir="assets", port=8550)

@@ -1,34 +1,91 @@
-class CartItem:
-    def __init__(self, product, quantity=1):
-        self.product = product
-        self.quantity = quantity
+"""Lógica del carrito de compras.
 
-    @property
-    def subtotal(self):
-        return self.product["price"] * self.quantity
+El carrito es un diccionario {id del producto: cantidad}, por ejemplo {1: 2, 4: 1}.
+Cada visitante tiene el suyo, y el nombre y el precio se leen siempre del catálogo.
+
+Las funciones que cambian el carrito devuelven True si lo lograron, o False si la
+operación no es válida; en ese caso el carrito queda como estaba.
+"""
+from decimal import Decimal
+
+from backend.productos import obtener_producto_por_id
 
 
-class Cart:
-    def __init__(self):
-        self.items = []
+def crear_carrito():
+    return {}
 
-    def add(self, product, quantity=1):
-        for item in self.items:
-            if item.product["name"] == product["name"]:
-                item.quantity += quantity
-                return
-        self.items.append(CartItem(product, quantity))
 
-    def remove(self, product_name):
-        self.items = [i for i in self.items if i.product["name"] != product_name]
+def _precio_decimal(producto):
+    """Devuelve el precio como Decimal (suma dinero sin errores), o None si no es válido."""
+    precio = producto["precio"]
+    if type(precio) not in (int, float, Decimal):
+        return None
+    precio = Decimal(str(precio))
+    if not precio.is_finite() or precio < 0:
+        return None
+    return precio
 
-    def clear(self):
-        self.items = []
 
-    @property
-    def total(self):
-        return sum(item.subtotal for item in self.items)
+def agregar_producto(carrito, producto_id, cantidad=1):
+    """Agrega un producto; si ya estaba en el carrito, acumula la cantidad."""
+    producto = obtener_producto_por_id(producto_id)
+    if producto is None or _precio_decimal(producto) is None:
+        return False
+    if type(cantidad) is not int or cantidad < 1:
+        return False
+    carrito[producto_id] = carrito.get(producto_id, 0) + cantidad
+    return True
 
-    @property
-    def count(self):
-        return sum(item.quantity for item in self.items)
+
+def _esta_en_carrito(carrito, producto_id):
+    return type(producto_id) is int and producto_id in carrito
+
+
+def aumentar_cantidad(carrito, producto_id):
+    if not _esta_en_carrito(carrito, producto_id):
+        return False
+    carrito[producto_id] += 1
+    return True
+
+
+def disminuir_cantidad(carrito, producto_id):
+    """Resta una unidad. La cantidad mínima es 1: para quitarlo se usa eliminar_producto."""
+    if not _esta_en_carrito(carrito, producto_id) or carrito[producto_id] <= 1:
+        return False
+    carrito[producto_id] -= 1
+    return True
+
+
+def eliminar_producto(carrito, producto_id):
+    if not _esta_en_carrito(carrito, producto_id):
+        return False
+    del carrito[producto_id]
+    return True
+
+
+def vaciar_carrito(carrito):
+    carrito.clear()
+
+
+def obtener_articulos(carrito):
+    """Devuelve los datos de cada fila del carrito: id, nombre, precio, cantidad y subtotal."""
+    articulos = []
+    for producto_id, cantidad in carrito.items():
+        producto = obtener_producto_por_id(producto_id)
+        precio = _precio_decimal(producto)
+        articulos.append({
+            "id": producto_id,
+            "nombre": producto["nombre"],
+            "precio": precio,
+            "cantidad": cantidad,
+            "subtotal": precio * cantidad,
+        })
+    return articulos
+
+
+def calcular_total(carrito):
+    return sum((articulo["subtotal"] for articulo in obtener_articulos(carrito)), Decimal("0"))
+
+
+def contar_unidades(carrito):
+    return sum(carrito.values())
