@@ -1,7 +1,7 @@
 """Lógica del carrito de compras.
 
 El carrito es un diccionario {id del producto: cantidad}, por ejemplo {1: 2, 4: 1}.
-Cada visitante tiene el suyo, y el nombre y el precio se leen siempre del catálogo.
+Cada visitante tiene el suyo, y el nombre y el precio se leen siempre de la base de datos.
 
 Las funciones que cambian el carrito devuelven True si lo lograron, o False si la
 operación no es válida; en ese caso el carrito queda como estaba.
@@ -72,6 +72,8 @@ def obtener_articulos(carrito):
     articulos = []
     for producto_id, cantidad in carrito.items():
         producto = obtener_producto_por_id(producto_id)
+        if producto is None:
+            continue  # se borró de la base de datos mientras estaba en el carrito
         precio = _precio_decimal(producto)
         articulos.append({
             "id": producto_id,
@@ -88,4 +90,4 @@ def calcular_total(carrito):
 
 
 def contar_unidades(carrito):
-    return sum(carrito.values())
+    return sum(articulo["cantidad"] for articulo in obtener_articulos(carrito))

@@ -3,7 +3,7 @@ from types import SimpleNamespace
 import flet as ft
 from backend import cart as carrito_backend
 from backend.filtros import ORDENES, filtrar_productos
-from frontend.catalogo import CATALOGO_PRODUCTOS
+from backend.productos import obtener_todos_los_productos
 
 COLORS = {
     "primary": "#2563EB",
@@ -66,7 +66,7 @@ def build_home(page: ft.Page):
     # ---------- Productos: búsqueda, filtros y favoritos ----------
     def visible_products():
         return filtrar_productos(
-            CATALOGO_PRODUCTOS,
+            obtener_todos_los_productos(),
             categoria=filters.category,
             busqueda=filters.search,
             solo_ofertas=filters.only_offers,
@@ -140,9 +140,10 @@ def build_home(page: ft.Page):
 
     # ---------- Carrito ----------
     def cart_controls():
-        if not cart:
+        items = carrito_backend.obtener_articulos(cart)
+        if not items:
             return [ft.Text("Tu carrito está vacío", size=14, color=COLORS["muted"])]
-        return [_build_cart_row(item) for item in carrito_backend.obtener_articulos(cart)]
+        return [_build_cart_row(item) for item in items]
 
     def refresh_cart():
         count = carrito_backend.contar_unidades(cart)
@@ -174,7 +175,7 @@ def build_home(page: ft.Page):
         page.update()
 
     def checkout(e):
-        if not cart:
+        if carrito_backend.contar_unidades(cart) == 0:
             page.show_dialog(ft.AlertDialog(title=ft.Text("Carrito vacío"), content=ft.Text("Agrega productos antes de pagar.")))
             return
         total = carrito_backend.calcular_total(cart)
@@ -355,7 +356,7 @@ def build_home(page: ft.Page):
                     ft.Container(width=192, height=140, bgcolor=CARD_BACKGROUNDS[(product["id"] - 1) % len(CARD_BACKGROUNDS)], border_radius=10,
                                  alignment=ft.Alignment.CENTER,
                                  on_click=lambda _: open_product_detail(product),
-                                 # IMAGEN DEL PRODUCTO: se cambia en "imagen", dentro de frontend/catalogo.py.
+                                 # IMAGEN DEL PRODUCTO: se cambia en la columna "imagen" de la base de datos.
                                  # COVER llena el recuadro sin deformar la foto (recorta lo que sobra);
                                  # error_content es el icono de respaldo.
                                  content=ft.Image(

@@ -1,15 +1,8 @@
-# Catálogo temporal de Tech Store (más adelante se reemplazará por SQLite).
+# RESPALDO del catálogo original. La tienda ya NO lee este archivo: los productos
+# activos están en database/techstore.db (ver "Base de datos" en README.md).
 #
-# CÓMO PERSONALIZAR UN PRODUCTO:
-# - nombre, descripcion: texto libre entre comillas.
-# - categoria: "Laptops", "Celulares", "Audio" o "Accesorios" (igual que en CATEGORIES de home_view.py).
-# - precio, precio_anterior: números sin símbolo de moneda. Usa None si no hay precio anterior.
-# - descuento: porcentaje sin el símbolo %, o None.
-# - etiqueta: texto comercial, o None.
-# - destacado: True o False.
-# - imagen: ruta desde assets/. Para usar JPG, PNG o WebP, copia el archivo en
-#   assets/images/ y cambia solo esta ruta, por ejemplo "images/mi_foto.jpg".
-# - id: no lo repitas entre productos.
+# Solo se usa para llenar la base de datos la primera vez que se crea.
+# Cambiar algo aquí no modifica la tienda.
 
 CATALOGO_PRODUCTOS = [
     {

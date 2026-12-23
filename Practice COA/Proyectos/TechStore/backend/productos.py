@@ -1,12 +1,15 @@
-from frontend.catalogo import CATALOGO_PRODUCTOS
+from database.productos import consultar_producto, consultar_productos
+
+
+def obtener_todos_los_productos():
+    """Devuelve todos los productos de la base de datos, ordenados por id."""
+    return consultar_productos()
 
 
 def obtener_producto_por_id(producto_id):
-    """Devuelve el producto del catálogo con ese id, o None si no existe."""
+    """Devuelve el producto con ese id, o None si no existe."""
     # type() en lugar de isinstance(): en Python, True también cuenta como el entero 1.
-    if type(producto_id) is not int:
+    # SQLite solo admite enteros de 64 bits.
+    if type(producto_id) is not int or abs(producto_id) >= 2**63:
         return None
-    for producto in CATALOGO_PRODUCTOS:
-        if producto["id"] == producto_id:
-            return producto
-    return None
+    return consultar_producto(producto_id)
