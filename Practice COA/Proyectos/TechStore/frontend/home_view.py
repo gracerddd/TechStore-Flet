@@ -3,7 +3,7 @@ from types import SimpleNamespace
 import flet as ft
 from backend import cart as carrito_backend
 from backend.filtros import ORDENES, filtrar_productos
-from backend.productos import obtener_todos_los_productos
+from backend.productos import CATEGORIAS, obtener_todos_los_productos
 
 COLORS = {
     "primary": "#2563EB",
@@ -14,16 +14,22 @@ COLORS = {
     "accent":  "#F59E0B",
 }
 
+# Icono de cada categoría. La lista de categorías está en backend/productos.py.
+CATEGORY_ICONS = {
+    "Todos": ft.Icons.APPS,
+    "Laptops": ft.Icons.LAPTOP,
+    "Celulares": ft.Icons.PHONE_IPHONE,
+    "Audio": ft.Icons.HEADPHONES,
+    "Accesorios": ft.Icons.MOUSE,
+    "PCs": ft.Icons.DESKTOP_WINDOWS,
+    "Componentes": ft.Icons.MEMORY,
+    "Monitores": ft.Icons.MONITOR,
+    "Gaming": ft.Icons.SPORTS_ESPORTS,
+}
+
 CATEGORIES = [
-    {"label": "Todos",       "icon": ft.Icons.APPS,    "key": "Todos"},
-    {"label": "Laptops",     "icon": ft.Icons.LAPTOP,  "key": "Laptops"},
-    {"label": "Celulares",   "icon": ft.Icons.PHONE_IPHONE, "key": "Celulares"},
-    {"label": "Audio",       "icon": ft.Icons.HEADPHONES, "key": "Audio"},
-    {"label": "Accesorios",  "icon": ft.Icons.MOUSE,   "key": "Accesorios"},
-    {"label": "PCs",         "icon": ft.Icons.DESKTOP_WINDOWS, "key": "PCs"},
-    {"label": "Componentes", "icon": ft.Icons.MEMORY,  "key": "Componentes"},
-    {"label": "Monitores",   "icon": ft.Icons.MONITOR, "key": "Monitores"},
-    {"label": "Gaming",      "icon": ft.Icons.SPORTS_ESPORTS, "key": "Gaming"},
+    {"label": name, "icon": CATEGORY_ICONS.get(name, ft.Icons.DEVICES), "key": name}
+    for name in ["Todos", *CATEGORIAS]
 ]
 
 # Fondo de cada tarjeta, en el mismo orden que los productos (se repite a partir del séptimo).

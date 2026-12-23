@@ -1,7 +1,6 @@
 """Crea la base de datos y aplica cada migración una sola vez."""
-from decimal import Decimal
-
 from database.conexion import conectar
+from database.productos import a_centavos
 
 # Historial de migraciones aplicadas, con su fecha en hora UTC.
 CREAR_TABLA_MIGRACIONES = """
@@ -38,20 +37,11 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 """
 
 
-def _a_centavos(precio):
-    if precio is None:
-        return None
-    centavos = Decimal(str(precio)) * 100
-    if centavos != int(centavos):
-        raise ValueError(f"El precio {precio} tiene más de dos decimales")
-    return int(centavos)
-
-
 def _insertar_productos(conexion, productos):
     conexion.executemany(INSERTAR_PRODUCTO, [
         # Sin "id" se envía None, y SQLite asigna el siguiente número libre.
         (p.get("id"), p["nombre"], p["categoria"], p["descripcion"],
-         _a_centavos(p["precio"]), _a_centavos(p["precio_anterior"]),
+         a_centavos(p["precio"]), a_centavos(p["precio_anterior"]),
          p["descuento"], p["etiqueta"], int(p["destacado"]), p["imagen"])
         for p in productos
     ])

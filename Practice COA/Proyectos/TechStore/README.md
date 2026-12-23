@@ -13,6 +13,7 @@ Tienda web de productos tecnológicos con Python + Flet.
 - main.py — punto de entrada.
 - frontend/ — interfaz (pantallas y componentes Flet).
 - backend/ — lógica de negocio: carrito, filtros y productos.
+- api/ — API local con FastAPI para consultar y modificar productos.
 - database/ — conexión, migración y consultas de SQLite.
 - assets/images/ — imágenes del proyecto.
 
@@ -36,3 +37,14 @@ Para editarlos, abre el archivo con DB Browser for SQLite (tabla `productos`) o 
 
 Guarda una copia con fecha en `backups/` (no se sube a Git). Para restaurarla, cierra la tienda y
 DB Browser, y reemplaza `database/tech_store.db` por la copia elegida, con ese mismo nombre.
+
+## API local
+    python -m uvicorn api.main:app --port 8000
+
+Documentación y pruebas (Swagger): http://127.0.0.1:8000/docs
+
+- `GET /productos` — todos los productos.
+- `GET /productos/{id}` — un producto.
+- `PATCH /productos/{id}` — cambia `nombre`, `descripcion`, `categoria` o `precio` (en la moneda normal: 45.50).
+
+No tiene autenticación: es solo para desarrollo en 127.0.0.1. No uses `--host 0.0.0.0` ni la publiques.
