@@ -1,5 +1,5 @@
 # RESPALDO del catálogo original. La tienda ya NO lee este archivo: los productos
-# activos están en database/techstore.db (ver "Base de datos" en README.md).
+# activos están en database/tech_store.db (ver "Base de datos" en README.md).
 #
 # Solo se usa para llenar la base de datos la primera vez que se crea.
 # Cambiar algo aquí no modifica la tienda.

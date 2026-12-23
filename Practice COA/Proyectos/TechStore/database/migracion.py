@@ -3,6 +3,16 @@ from decimal import Decimal
 
 from database.conexion import conectar
 
+MIGRACION_INICIAL = "001_catalogo_inicial_productos"
+
+# Historial de migraciones aplicadas, con su fecha en hora UTC.
+CREAR_TABLA_MIGRACIONES = """
+CREATE TABLE IF NOT EXISTS migraciones (
+    nombre TEXT PRIMARY KEY NOT NULL,
+    aplicada_en TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+)
+"""
+
 # Los precios se guardan en centavos enteros ($49.00 -> 4900) para que sean exactos.
 CREAR_TABLA_PRODUCTOS = """
 CREATE TABLE productos (
@@ -42,14 +52,17 @@ def _a_centavos(precio):
 def inicializar_base_de_datos():
     """Prepara la base de datos. Se puede llamar en cada arranque sin duplicar nada.
 
-    PRAGMA user_version es un número guardado en el propio archivo: 0 significa
-    "sin migrar" y 1 "migrado". Con 1 no se toca nada, así que se respetan los
-    productos que se hayan editado, agregado o borrado.
+    Si la migración ya está anotada en la tabla migraciones, no se toca nada: así se
+    respetan los productos que se hayan editado, agregado o borrado.
     """
     with conectar() as conexion:
         conexion.execute("BEGIN IMMEDIATE")
         try:
-            if conexion.execute("PRAGMA user_version").fetchone()[0] == 0:
+            conexion.execute(CREAR_TABLA_MIGRACIONES)
+            aplicada = conexion.execute(
+                "SELECT 1 FROM migraciones WHERE nombre = ?", (MIGRACION_INICIAL,)
+            ).fetchone()
+            if aplicada is None:
                 # Único uso del catálogo anterior: sirve de origen de la migración.
                 from frontend.catalogo import CATALOGO_PRODUCTOS
 
@@ -60,7 +73,7 @@ def inicializar_base_de_datos():
                      p["descuento"], p["etiqueta"], int(p["destacado"]), p["imagen"])
                     for p in CATALOGO_PRODUCTOS
                 ])
-                conexion.execute("PRAGMA user_version = 1")
+                conexion.execute("INSERT INTO migraciones (nombre) VALUES (?)", (MIGRACION_INICIAL,))
             conexion.execute("COMMIT")
         except BaseException:
             conexion.execute("ROLLBACK")  # si algo falla, no queda una migración a medias

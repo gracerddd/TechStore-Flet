@@ -3,7 +3,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 # Archivo de la base de datos: se crea solo la primera vez que se ejecuta main.py.
-RUTA_BD = Path(__file__).resolve().parent / "techstore.db"
+RUTA_BD = Path(__file__).resolve().parent / "tech_store.db"
 
 
 @contextmanager
