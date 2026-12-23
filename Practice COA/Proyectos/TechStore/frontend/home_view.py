@@ -20,12 +20,17 @@ CATEGORIES = [
     {"label": "Celulares",   "icon": ft.Icons.PHONE_IPHONE, "key": "Celulares"},
     {"label": "Audio",       "icon": ft.Icons.HEADPHONES, "key": "Audio"},
     {"label": "Accesorios",  "icon": ft.Icons.MOUSE,   "key": "Accesorios"},
+    {"label": "PCs",         "icon": ft.Icons.DESKTOP_WINDOWS, "key": "PCs"},
+    {"label": "Componentes", "icon": ft.Icons.MEMORY,  "key": "Componentes"},
+    {"label": "Monitores",   "icon": ft.Icons.MONITOR, "key": "Monitores"},
+    {"label": "Gaming",      "icon": ft.Icons.SPORTS_ESPORTS, "key": "Gaming"},
 ]
 
 # Fondo de cada tarjeta, en el mismo orden que los productos (se repite a partir del séptimo).
 CARD_BACKGROUNDS = ["#DBEAFE", "#FCE7F3", "#EDE9FE", "#DCFCE7", "#FEF3C7", "#E0F2FE"]
 
 # Icono de respaldo por id de producto: se muestra si su imagen no puede cargarse.
+# Los productos que no están aquí usan el icono de su categoría.
 FALLBACK_ICONS = {
     1: ft.Icons.LAPTOP_MAC,
     2: ft.Icons.PHONE_IPHONE,
@@ -41,7 +46,8 @@ FALLBACK_ICONS = {
 
 
 def _fallback_icon(product):
-    return FALLBACK_ICONS.get(product["id"], ft.Icons.DEVICES)
+    category_icons = {cat["key"]: cat["icon"] for cat in CATEGORIES}
+    return FALLBACK_ICONS.get(product["id"], category_icons.get(product["categoria"], ft.Icons.DEVICES))
 
 
 def build_home(page: ft.Page):

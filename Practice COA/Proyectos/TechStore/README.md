@@ -18,7 +18,7 @@ Tienda web de productos tecnológicos con Python + Flet.
 
 ## Base de datos
 Los productos están en `database/tech_store.db` (SQLite). El archivo se crea solo, con los
-productos de `frontend/catalogo.py`, la primera vez que se ejecuta `main.py`. No se sube a Git.
+40 productos de `frontend/catalogo.py` y `database/catalogo_ampliacion.py`, la primera vez que se ejecuta `main.py`. No se sube a Git.
 
 Para editarlos, abre el archivo con DB Browser for SQLite (tabla `productos`) o usa la terminal:
 
@@ -28,5 +28,11 @@ Para editarlos, abre el archivo con DB Browser for SQLite (tabla `productos`) o 
 - Los precios van en centavos: $45.00 se escribe 4500.
 - `destacado` es 1 (sí) o 0 (no). `descuento`, `etiqueta` y `precio_anterior_centavos` pueden ser NULL.
 - `imagen` es la ruta desde `assets/`, por ejemplo `images/mi_foto.jpg`.
-- La tabla `migraciones` recuerda que el catálogo ya se copió: no borres su fila.
+- La tabla `migraciones` recuerda qué productos ya se copiaron: no borres sus filas.
 - Recarga la página para ver los cambios.
+
+### Copias de seguridad
+    python backup.py
+
+Guarda una copia con fecha en `backups/` (no se sube a Git). Para restaurarla, cierra la tienda y
+DB Browser, y reemplaza `database/tech_store.db` por la copia elegida, con ese mismo nombre.

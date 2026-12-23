@@ -1,9 +1,7 @@
-"""Crea la tabla de productos y copia, una sola vez, el catálogo original."""
+"""Crea la base de datos y aplica cada migración una sola vez."""
 from decimal import Decimal
 
 from database.conexion import conectar
-
-MIGRACION_INICIAL = "001_catalogo_inicial_productos"
 
 # Historial de migraciones aplicadas, con su fecha en hora UTC.
 CREAR_TABLA_MIGRACIONES = """
@@ -49,31 +47,51 @@ def _a_centavos(precio):
     return int(centavos)
 
 
+def _insertar_productos(conexion, productos):
+    conexion.executemany(INSERTAR_PRODUCTO, [
+        # Sin "id" se envía None, y SQLite asigna el siguiente número libre.
+        (p.get("id"), p["nombre"], p["categoria"], p["descripcion"],
+         _a_centavos(p["precio"]), _a_centavos(p["precio_anterior"]),
+         p["descuento"], p["etiqueta"], int(p["destacado"]), p["imagen"])
+        for p in productos
+    ])
+
+
+def _migrar_catalogo_inicial(conexion):
+    from frontend.catalogo import CATALOGO_PRODUCTOS
+
+    conexion.execute(CREAR_TABLA_PRODUCTOS)
+    _insertar_productos(conexion, CATALOGO_PRODUCTOS)
+
+
+def _migrar_ampliacion(conexion):
+    from database.catalogo_ampliacion import PRODUCTOS_AMPLIACION
+
+    _insertar_productos(conexion, PRODUCTOS_AMPLIACION)
+
+
+# Se aplican en este orden. Para otro cambio, agrega una nueva al final y no edites las anteriores.
+MIGRACIONES = [
+    ("001_catalogo_inicial_productos", _migrar_catalogo_inicial),
+    ("002_ampliacion_catalogo", _migrar_ampliacion),
+]
+
+
 def inicializar_base_de_datos():
     """Prepara la base de datos. Se puede llamar en cada arranque sin duplicar nada.
 
-    Si la migración ya está anotada en la tabla migraciones, no se toca nada: así se
-    respetan los productos que se hayan editado, agregado o borrado.
+    Las migraciones anotadas en la tabla migraciones no se repiten: así se respetan
+    los productos que se hayan editado, agregado o borrado.
     """
     with conectar() as conexion:
         conexion.execute("BEGIN IMMEDIATE")
         try:
             conexion.execute(CREAR_TABLA_MIGRACIONES)
-            aplicada = conexion.execute(
-                "SELECT 1 FROM migraciones WHERE nombre = ?", (MIGRACION_INICIAL,)
-            ).fetchone()
-            if aplicada is None:
-                # Único uso del catálogo anterior: sirve de origen de la migración.
-                from frontend.catalogo import CATALOGO_PRODUCTOS
-
-                conexion.execute(CREAR_TABLA_PRODUCTOS)
-                conexion.executemany(INSERTAR_PRODUCTO, [
-                    (p["id"], p["nombre"], p["categoria"], p["descripcion"],
-                     _a_centavos(p["precio"]), _a_centavos(p["precio_anterior"]),
-                     p["descuento"], p["etiqueta"], int(p["destacado"]), p["imagen"])
-                    for p in CATALOGO_PRODUCTOS
-                ])
-                conexion.execute("INSERT INTO migraciones (nombre) VALUES (?)", (MIGRACION_INICIAL,))
+            aplicadas = {fila["nombre"] for fila in conexion.execute("SELECT nombre FROM migraciones")}
+            for nombre, migrar in MIGRACIONES:
+                if nombre not in aplicadas:
+                    migrar(conexion)
+                    conexion.execute("INSERT INTO migraciones (nombre) VALUES (?)", (nombre,))
             conexion.execute("COMMIT")
         except BaseException:
             conexion.execute("ROLLBACK")  # si algo falla, no queda una migración a medias
